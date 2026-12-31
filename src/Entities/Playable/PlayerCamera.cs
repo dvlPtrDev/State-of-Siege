@@ -23,7 +23,9 @@ public class PlayerCamera : Camera {
     public Vector3 GetCameraForward() {
         return -this.GlobalTransform.basis.z;
     }
-    
+    public void ChangeCameraTarget() {
+        
+    }
     private void LookVertical(Vector2 mouseDelta) {
         _pitch -= mouseDelta.y * MouseSensitivity; // Movimento do mouse ajusta o pitch
 
@@ -37,5 +39,4 @@ public class PlayerCamera : Camera {
         float yawDelta = -motion.x * MouseSensitivity;
         RotateY(yawDelta); // Esquerda e direita
     }
-
 }

@@ -42,3 +42,23 @@ shape = SubResource( 4 )
 transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4544, 0 )
 current = true
 script = ExtResource( 2 )
+
+[node name="SecondPlayer" type="KinematicBody" parent="."]
+transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, 17.9661, 0, 0 )
+script = ExtResource( 1 )
+_cameraPath = NodePath("Pivot/Camera")
+
+[node name="Model" type="MeshInstance" parent="SecondPlayer"]
+transform = Transform( 1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 1, 0 )
+mesh = SubResource( 3 )
+
+[node name="Hitbox" type="CollisionShape" parent="SecondPlayer"]
+transform = Transform( 1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 1.74125, 0 )
+shape = SubResource( 4 )
+
+[node name="Pivot" type="Spatial" parent="SecondPlayer"]
+
+[node name="Camera" type="Camera" parent="SecondPlayer/Pivot"]
+transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4544, 0 )
+current = true
+script = ExtResource( 2 )

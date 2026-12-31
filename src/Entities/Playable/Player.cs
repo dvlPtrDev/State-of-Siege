@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Linq;
 
 public class Player : Character {
     [Export] private NodePath _cameraPath; 
@@ -10,7 +11,19 @@ public class Player : Character {
     // private string b = "text";
 
     // Called when the node enters the scene tree for the first time.
+    protected override void Die() {
+        if (!IsAlive) return;
+        Player canFoundNextLeader = GetNextLeadership();
+        if (canFoundNextLeader == null) return; // TODO: GAME OVER
+
+
+        base.Die();
+
+    }
+
     public override void _Ready() {
+        AddToGroup("players");
+
         Input.MouseMode = Input.MouseModeEnum.Captured;
         this.IsPlayable = true;
         this.IsLeader = true;
@@ -47,6 +60,7 @@ public class Player : Character {
         if (@event is InputEventMouseMotion motion && Input.MouseMode == Input.MouseModeEnum.Captured) {
             _camera.LookAround(motion.Relative);    
         }
+        if (@event is InputEventKey key && key.Pressed && Input.MouseMode == Input.MouseModeEnum.Captured) TakeDamage(100f);
     }
 
     private Vector3 GetMovementInputXZ() {
@@ -54,11 +68,7 @@ public class Player : Character {
         float z = Input.GetActionStrength("move_forward") - Input.GetActionStrength("move_back");
         return new Vector3(x, 0f, z).Normalized();
     }
-    private void Jump(float delta) {
-        if (!Input.IsActionJustPressed("jump")) return;
-        WantJump = true;
-        CalculateVerticalMovement(delta);
-    }
+   
     private MovementMode GetMovementModeByAction() {
         bool crouching = Input.IsActionPressed("crouch");
         bool running = Input.IsActionPressed("sprint");
@@ -86,6 +96,17 @@ public class Player : Character {
 
         Vector3 direction = cameraVectorForward + cameraVectorRight;
         return direction.Normalized();
+    }
+
+// ----------
+    
+    private Player GetNextLeadership() {
+        foreach (Node node in GetTree().GetNodesInGroup("players")) {
+            if (node is Player player && player.IsPlayable && player.IsAlive && player.IsNextLeader) {
+                return player;
+            }
+        }
+        return null;
     }
 }
 

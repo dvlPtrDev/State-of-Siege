@@ -14,6 +14,7 @@ public class Character : KinematicBody {
     protected bool IsPlayable; 
     protected bool IsLeader;
     protected bool IsAlive;
+    [Export] protected bool IsNextLeader;
     
 
     
@@ -28,7 +29,7 @@ public class Character : KinematicBody {
 
     protected Vector3 Velocity = Vector3.Zero; // Vetor de velocidade atual
     // private void Move(Vector3 direction) {
-    
+
     protected void CalculateHorizontalMovement(Vector3 dir, MovementMode mode) {  
         dir.y = 0;
         if (dir == Vector3.Zero) {
@@ -58,10 +59,26 @@ public class Character : KinematicBody {
             Velocity.y = jumpForce;
         }
     }
+
+// ------
+    protected void TakeDamage(float damage) {
+        HP -= damage;
+        if (IsDead()) Die();
+    }   
+    protected bool IsDead() => Mathf.Clamp(HP, 0, maxHP) <= 0;
+    protected virtual void Die() {
+        if (!IsAlive) return;
+        IsAlive = false;
+        IsLeader = false;
+        IsPlayable = false;
+        
+        // TODO: desativar colisão, hud, ativar animação, soundtrack
+    }
+// ------
     private float GetSpeedByMode(MovementMode mode) {
         if (mode == MovementMode.Sprint) return sprintSpeed;
         else if(mode == MovementMode.Crouch) return crouchSpeed;
         else return walkSpeed;
     }
-    
+
 }
