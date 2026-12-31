@@ -17,6 +17,13 @@ public class PlayerCamera : Camera {
         LookHorizontal(mouseDelta);
         LookVertical(mouseDelta);
     }
+    public Vector3 GetCameraRight() {
+        return this.GlobalTransform.basis.x;
+    }
+    public Vector3 GetCameraForward() {
+        return -this.GlobalTransform.basis.z;
+    }
+    
     private void LookVertical(Vector2 mouseDelta) {
         _pitch -= mouseDelta.y * MouseSensitivity; // Movimento do mouse ajusta o pitch
 
@@ -24,10 +31,11 @@ public class PlayerCamera : Camera {
         float maxRad = Mathf.Deg2Rad(MaxPitchDegrees);
         _pitch = Mathf.Clamp(_pitch, minRad, maxRad);
         
-        Rotation = new Vector3(_pitch, Rotation.y, Rotation.z);
+        Rotation = new Vector3(_pitch, Rotation.y, Rotation.z); // Cima e baixo
     }
     private void LookHorizontal(Vector2 motion) {
         float yawDelta = -motion.x * MouseSensitivity;
-        RotateY(yawDelta);
+        RotateY(yawDelta); // Esquerda e direita
     }
+
 }

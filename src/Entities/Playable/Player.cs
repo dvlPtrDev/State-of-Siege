@@ -26,25 +26,38 @@ public class Player : Character {
     //      
     //  }
     public override void _PhysicsProcess(float delta) {
-        Vector3 direction = GetWalkingDirectionXZ();
+        if (_camera == null) {
+            GD.Print("Camera is null");
+            return;
+        }
+        Vector3 direction = GetDirectionFromCamera();        
         MovementMode mode = GetMovementModeByAction();
 
         CalculateHorizontalMovement(direction, mode);
+
+        if (IsJumping()) {
+            WantJump = true;    
+        }
+
+        CalculateVerticalMovement(delta);
 
         Velocity = MoveAndSlide(Velocity, Vector3.Up);
     }
     public override void _UnhandledInput(InputEvent @event) {
         if (@event is InputEventMouseMotion motion && Input.MouseMode == Input.MouseModeEnum.Captured) {
-            _camera.LookAround(motion.Relative);
+            _camera.LookAround(motion.Relative);    
         }
     }
 
-
-
-    private Vector3 GetWalkingDirectionXZ() {
+    private Vector3 GetMovementInputXZ() {
         float x = Input.GetActionStrength("move_right") - Input.GetActionStrength("move_left");
-        float z = Input.GetActionStrength("move_back") - Input.GetActionStrength("move_forward");
+        float z = Input.GetActionStrength("move_forward") - Input.GetActionStrength("move_back");
         return new Vector3(x, 0f, z).Normalized();
+    }
+    private void Jump(float delta) {
+        if (!Input.IsActionJustPressed("jump")) return;
+        WantJump = true;
+        CalculateVerticalMovement(delta);
     }
     private MovementMode GetMovementModeByAction() {
         bool crouching = Input.IsActionPressed("crouch");
@@ -53,6 +66,26 @@ public class Player : Character {
         if (running) return MovementMode.Sprint;
         else if (crouching) return MovementMode.Crouch;
         else return MovementMode.Walk; 
+    }
+
+    private bool IsJumping() => Input.IsActionJustPressed("jump");
+    private Vector3 GetDirectionFromCamera() {
+        Vector3 movement = GetMovementInputXZ();
+
+        Vector3 cameraVectorForward = _camera.GetCameraForward();
+        Vector3 cameraVectorRight = _camera.GetCameraRight();
+        // --- Pega o ponto onde a câmera está olhando
+
+        cameraVectorForward.y = 0f;
+        cameraVectorForward = cameraVectorForward.Normalized();
+        cameraVectorForward *= movement.z;
+
+        cameraVectorRight.y = 0;
+        cameraVectorRight = cameraVectorRight.Normalized();
+        cameraVectorRight *= movement.x;
+
+        Vector3 direction = cameraVectorForward + cameraVectorRight;
+        return direction.Normalized();
     }
 }
 
