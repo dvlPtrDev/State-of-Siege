@@ -22,6 +22,10 @@ public class Character : KinematicBody {
     private readonly float sprintSpeed = 7.5f;
 
     private readonly float gravity = 9.8f;
+    
+    private readonly float jumpForce = 8f;
+    protected bool WantJump { private get; set; } = false;
+
     protected Vector3 Velocity = Vector3.Zero; // Vetor de velocidade atual
     // private void Move(Vector3 direction) {
     
@@ -40,6 +44,19 @@ public class Character : KinematicBody {
         Velocity.x = direction.x * speed;
         Velocity.z = direction.z * speed;
         
+    }
+    
+    
+    protected void CalculateVerticalMovement(float delta) {
+        if (!IsOnFloor()) {
+            WantJump = false;
+            Velocity.y -= gravity * delta;
+            return;
+        }
+        if (WantJump) {
+            WantJump = false;
+            Velocity.y = jumpForce;
+        }
     }
     private float GetSpeedByMode(MovementMode mode) {
         if (mode == MovementMode.Sprint) return sprintSpeed;
