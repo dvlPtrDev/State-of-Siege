@@ -1,0 +1,33 @@
+
+using System.ComponentModel;
+using Godot;
+
+public class PlayerCamera : Camera {
+    [Export] public float MouseSensitivity = 0.0025f;
+
+    [Export] public float MinPitchDegrees = -80f;
+    [Export] public float MaxPitchDegrees = 80f;
+    private float _pitch; // Inclinação vertical da visão
+
+    public override void _Ready() {
+        base._Ready();
+    }
+
+    public void LookAround(Vector2 mouseDelta) {
+        LookHorizontal(mouseDelta);
+        LookVertical(mouseDelta);
+    }
+    private void LookVertical(Vector2 mouseDelta) {
+        _pitch -= mouseDelta.y * MouseSensitivity; // Movimento do mouse ajusta o pitch
+
+        float minRad = Mathf.Deg2Rad(MinPitchDegrees);
+        float maxRad = Mathf.Deg2Rad(MaxPitchDegrees);
+        _pitch = Mathf.Clamp(_pitch, minRad, maxRad);
+        
+        Rotation = new Vector3(_pitch, Rotation.y, Rotation.z);
+    }
+    private void LookHorizontal(Vector2 motion) {
+        float yawDelta = -motion.x * MouseSensitivity;
+        RotateY(yawDelta);
+    }
+}
