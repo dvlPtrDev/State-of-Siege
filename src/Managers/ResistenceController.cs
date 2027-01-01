@@ -2,12 +2,17 @@ using Godot;
 
 public class ResistenceController : Node {
     public override void _Ready() {
-        CallDeferred(nameof(ConnectPlayers));
+        CallDeferred(nameof(Initialize));
+    }
+    private void Initialize() {
+        ConnectPlayers();
+        SetFirstLeader();
     }
     private void ConnectPlayers() {
         foreach (Node node in GetTree().GetNodesInGroup("Players"))
-            if (node is Player player) 
+            if (node is Player player) {
                 player.Connect(nameof(Player.Died), this, nameof(OnPlayerDead));
+            }
     }
     private void OnPlayerDead(Player deadPlayer) {
         Player nextLeader = GetNewLeader(deadPlayer);
@@ -15,9 +20,10 @@ public class ResistenceController : Node {
             SetNewLeader(deadPlayer, nextLeader);
         }
     }
+    private void SetFirstLeader() {
+        SetNewLeader(null, GetNewLeader(null));
+    }
     public Player GetNewLeader(Player currentLeader) {
-        if (currentLeader == null) return null;
-
         Player firstFound = null;
         
         foreach (Node node in GetTree().GetNodesInGroup("Players")) {
@@ -29,14 +35,21 @@ public class ResistenceController : Node {
         }
         return firstFound;
     }
-    public void SetNewLeader(Player previousLeader, Player nextLeader) {
-        if (previousLeader == null || nextLeader == null) return; 
-        if (!previousLeader.IsLeader || nextLeader.IsLeader) {
-            GD.Print("Expected previous leader is not the leader or expected nex leader is the leader right now");
+    private void SetNewLeader(Player previousLeader, Player nextLeader) {
+        if (nextLeader == null) return; // Se previous leader for null  é o primeiro líder 
+        if (previousLeader != null) {
+            if (!previousLeader.IsLeader) {
+                GD.Print("Expected previous leader is not the leader");
+                return;
+            }
+        }
+        if (nextLeader.IsLeader) {
+            GD.Print("Expected next leader is already the leader");
             return;
         }
         if (!nextLeader.IsAlive || !nextLeader.IsPlayable) return;
-        previousLeader.SetAsLeader(false);        
+
+        previousLeader?.SetAsLeader(false);        
         nextLeader.SetAsLeader(true);
     }
 }
