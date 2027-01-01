@@ -46,6 +46,7 @@ script = ExtResource( 2 )
 [node name="SecondPlayer" type="KinematicBody" parent="."]
 transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, 17.9661, 0, 0 )
 script = ExtResource( 1 )
+IsNextLeader = true
 _cameraPath = NodePath("Pivot/Camera")
 
 [node name="Model" type="MeshInstance" parent="SecondPlayer"]
