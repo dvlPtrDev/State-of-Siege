@@ -45,6 +45,11 @@ public class PlayerCamera : Camera {
         SetPhysicsProcess(false);
         ClearCurrent();
     }
+    public void TurnOn() {
+        SetProcess(true);
+        SetPhysicsProcess(true);
+        MakeCurrent();
+    }
     private void LookVertical(Vector2 mouseDelta) {
         _pitch -= mouseDelta.y * MouseSensitivity; // Movimento do mouse ajusta o pitch
 
