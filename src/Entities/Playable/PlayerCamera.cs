@@ -23,8 +23,27 @@ public class PlayerCamera : Camera {
     public Vector3 GetCameraForward() {
         return -this.GlobalTransform.basis.z;
     }
-    public void ChangeCameraTarget() {
-        
+    public Vector3 GetDirectionFromCamera(Vector3 inputXZ) {
+
+        Vector3 cameraVectorForward = GetCameraForward();
+        Vector3 cameraVectorRight = GetCameraRight();
+        // --- Pega o ponto onde a câmera está olhando
+
+        cameraVectorForward.y = 0f;
+        cameraVectorForward = cameraVectorForward.Normalized();
+        cameraVectorForward *= inputXZ.z;
+
+        cameraVectorRight.y = 0;
+        cameraVectorRight = cameraVectorRight.Normalized();
+        cameraVectorRight *= inputXZ.x;
+
+        Vector3 direction = cameraVectorForward + cameraVectorRight;
+        return direction.Normalized();
+    }
+    public void TurnOff() {
+        SetProcess(false);
+        SetPhysicsProcess(false);
+        ClearCurrent();
     }
     private void LookVertical(Vector2 mouseDelta) {
         _pitch -= mouseDelta.y * MouseSensitivity; // Movimento do mouse ajusta o pitch
@@ -39,4 +58,5 @@ public class PlayerCamera : Camera {
         float yawDelta = -motion.x * MouseSensitivity;
         RotateY(yawDelta); // Esquerda e direita
     }
+    
 }

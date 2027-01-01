@@ -25,7 +25,9 @@ shape = SubResource( 1 )
 mesh = SubResource( 2 )
 
 [node name="Player" type="KinematicBody" parent="."]
+transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, 0.660207, -0.872868, 1.83959 )
 script = ExtResource( 1 )
+IsNextLeader = true
 _cameraPath = NodePath("Pivot/Camera")
 
 [node name="Model" type="MeshInstance" parent="Player"]
@@ -46,7 +48,6 @@ script = ExtResource( 2 )
 [node name="SecondPlayer" type="KinematicBody" parent="."]
 transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, 17.9661, 0, 0 )
 script = ExtResource( 1 )
-IsNextLeader = true
 _cameraPath = NodePath("Pivot/Camera")
 
 [node name="Model" type="MeshInstance" parent="SecondPlayer"]

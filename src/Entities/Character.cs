@@ -1,4 +1,3 @@
-using System.Security;
 using Godot;
 
 public class Character : KinematicBody {
@@ -9,12 +8,14 @@ public class Character : KinematicBody {
     }
 
     private readonly float maxHP = 100;
-    protected float HP { get; private set; } = 100;
+    private float _hp = 100f;
+    protected float HP { 
+        get => _hp; 
+        private set => _hp = Mathf.Clamp(value, 0f, maxHP); 
+    }
     
-    protected bool IsPlayable; 
-    protected bool IsLeader;
-    protected bool IsAlive;
-    [Export] protected bool IsNextLeader;
+    public bool IsPlayable { get; protected set; } = false; 
+    public bool IsAlive { get; protected set; } = true;
     
 
     
@@ -28,15 +29,13 @@ public class Character : KinematicBody {
     protected bool WantJump { private get; set; } = false;
 
     protected Vector3 Velocity = Vector3.Zero; // Vetor de velocidade atual
-    // private void Move(Vector3 direction) {
-
     protected void CalculateHorizontalMovement(Vector3 dir, MovementMode mode) {  
         dir.y = 0;
         if (dir == Vector3.Zero) {
             Velocity.x = 0f;
             Velocity.z = 0f;
             return;
-        };
+        }
         float speed = GetSpeedByMode(mode);
         
 
@@ -54,27 +53,26 @@ public class Character : KinematicBody {
             Velocity.y -= gravity * delta;
             return;
         }
+        Velocity.y = 0;
         if (WantJump) {
             WantJump = false;
             Velocity.y = jumpForce;
         }
     }
 
-// ------
     protected void TakeDamage(float damage) {
         HP -= damage;
         if (IsDead()) Die();
     }   
-    protected bool IsDead() => Mathf.Clamp(HP, 0, maxHP) <= 0;
     protected virtual void Die() {
         if (!IsAlive) return;
         IsAlive = false;
-        IsLeader = false;
         IsPlayable = false;
-        
         // TODO: desativar colisão, hud, ativar animação, soundtrack
     }
-// ------
+
+    private bool IsDead() => HP <= 0;
+
     private float GetSpeedByMode(MovementMode mode) {
         if (mode == MovementMode.Sprint) return sprintSpeed;
         else if(mode == MovementMode.Crouch) return crouchSpeed;
