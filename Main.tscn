@@ -1,7 +1,8 @@
-[gd_scene load_steps=7 format=2]
+[gd_scene load_steps=8 format=2]
 
 [ext_resource path="res://src/Entities/Playable/Player.cs" type="Script" id=1]
 [ext_resource path="res://src/Entities/Playable/PlayerCamera.cs" type="Script" id=2]
+[ext_resource path="res://src/Managers/ResistanceController.cs" type="Script" id=3]
 
 [sub_resource type="BoxShape" id=1]
 extents = Vector3( 50, 1, 50 )
@@ -29,6 +30,7 @@ transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, 0.660207, -0.872868, 1.83959 )
 script = ExtResource( 1 )
 IsNextLeader = true
 _cameraPath = NodePath("Pivot/Camera")
+_resistanceControllerPath = NodePath("../ResistanceController")
 
 [node name="Model" type="MeshInstance" parent="Player"]
 transform = Transform( 1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 1, 0 )
@@ -49,6 +51,7 @@ script = ExtResource( 2 )
 transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, 17.9661, 0, 0 )
 script = ExtResource( 1 )
 _cameraPath = NodePath("Pivot/Camera")
+_resistanceControllerPath = NodePath("../ResistanceController")
 
 [node name="Model" type="MeshInstance" parent="SecondPlayer"]
 transform = Transform( 1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 1, 0 )
@@ -64,3 +67,27 @@ shape = SubResource( 4 )
 transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4544, 0 )
 current = true
 script = ExtResource( 2 )
+
+[node name="thirdPlayer" type="KinematicBody" parent="."]
+transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, -12.458, 0, 17.4731 )
+script = ExtResource( 1 )
+_cameraPath = NodePath("Pivot/Camera")
+_resistanceControllerPath = NodePath("../ResistanceController")
+
+[node name="Model" type="MeshInstance" parent="thirdPlayer"]
+transform = Transform( 1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 1, 0 )
+mesh = SubResource( 3 )
+
+[node name="Hitbox" type="CollisionShape" parent="thirdPlayer"]
+transform = Transform( 1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 1.74125, 0 )
+shape = SubResource( 4 )
+
+[node name="Pivot" type="Spatial" parent="thirdPlayer"]
+
+[node name="Camera" type="Camera" parent="thirdPlayer/Pivot"]
+transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4544, 0 )
+current = true
+script = ExtResource( 2 )
+
+[node name="ResistanceController" type="Node" parent="."]
+script = ExtResource( 3 )

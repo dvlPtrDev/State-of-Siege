@@ -67,6 +67,7 @@ public class Character : KinematicBody {
     protected virtual void Die() {
         if (!IsAlive) return;
         IsAlive = false;
+        GD.Print("Murreu");
         IsPlayable = false;
         // TODO: desativar colisão, hud, ativar animação, soundtrack
     }
